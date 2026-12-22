@@ -1,7 +1,10 @@
 (function () {
 	"use strict";
 
-	var recipient = "917666781544";
+	var recipients = {
+		apurva: { name: "Apurva", number: "917718898853" },
+		jay: { name: "Jay", number: "918879967995" }
+	};
 
 	function showError(form, message) {
 		var error = form.querySelector(".im-guest-rsvp__error");
@@ -19,7 +22,7 @@
 		return (countryCode ? countryCode.value : "") + number;
 	}
 
-	function getRsvpMessage(form) {
+	function getRsvpMessage(form, recipientName) {
 		var name = form.querySelector('[name="guest_name"]').value.trim();
 		if (!name) {
 			showError(form, "Please enter your name before sending your RSVP.");
@@ -41,18 +44,28 @@
 		}
 
 		var details = [
-			"Wedding RSVP — Apurva & Jay",
+			"Hi " + recipientName + "! 💛",
+			"",
+			"My wedding RSVP for Apurva & Jay:",
+			"",
 			"Name: " + name,
-			"Response: " + (attending === "coming" ? "Attending" : "Unable to attend")
+			"Response: " + (attending === "coming" ? "Happily attending" : "Sorry, I can't attend")
 		];
 
 		if (attending === "coming") {
-			details.push("Events: " + events.join(", "));
-			details.push("Number of guests: " + (form.querySelector('[name="guest_count"]').value || "1"));
+			details.push("Celebrations: " + events.join(", "));
+			details.push("Guests: " + (form.querySelector('[name="guest_count"]').value || "1"));
 		}
 
 		var guestMobile = getGuestMobile(form);
-		if (guestMobile) details.push("Guest contact: " + guestMobile);
+		if (guestMobile) details.push("Contact: " + guestMobile);
+
+		details.push(
+			"",
+			attending === "coming"
+				? "Looking forward to celebrating with you! ✨"
+				: "Wishing you both a beautiful celebration! 💛"
+		);
 
 		showError(form, "");
 		return details.join("\n");
@@ -62,15 +75,16 @@
 		document.querySelectorAll(".im-guest-rsvp__form").forEach(function (form) {
 			form.querySelectorAll("[data-rsvp-whatsapp]").forEach(function (button) {
 				button.addEventListener("click", function () {
-					var message = getRsvpMessage(form);
-					if (!message) return;
-
-					if (!recipient) {
+					var recipient = recipients[button.dataset.rsvpWhatsapp];
+					if (!recipient || !recipient.number) {
 						showError(form, "WhatsApp recipient is unavailable. Please try again.");
 						return;
 					}
 
-					var url = "https://wa.me/" + recipient + "?text=" + encodeURIComponent(message);
+					var message = getRsvpMessage(form, recipient.name);
+					if (!message) return;
+
+					var url = "https://wa.me/" + recipient.number + "?text=" + encodeURIComponent(message);
 					window.location.assign(url);
 				});
 			});

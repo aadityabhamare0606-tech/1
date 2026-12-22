@@ -39,6 +39,7 @@
             document.removeEventListener("pointerdown", retryFromGesture, true);
             document.removeEventListener("touchstart", retryFromGesture, true);
             document.removeEventListener("keydown", retryFromGesture, true);
+            document.removeEventListener("iw:cover-started", retryFromGesture);
         }
 
         function retryFromGesture() {
@@ -170,6 +171,7 @@
             document.addEventListener("pointerdown", retryFromGesture, { capture: true, passive: true });
             document.addEventListener("touchstart", retryFromGesture, { capture: true, passive: true });
             document.addEventListener("keydown", retryFromGesture, true);
+            document.addEventListener("iw:cover-started", retryFromGesture);
             void startPlayback();
         }
     }
