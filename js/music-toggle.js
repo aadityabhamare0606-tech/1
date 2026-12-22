@@ -39,16 +39,16 @@
             document.removeEventListener("pointerdown", retryFromGesture, true);
             document.removeEventListener("touchstart", retryFromGesture, true);
             document.removeEventListener("keydown", retryFromGesture, true);
-            document.removeEventListener("iw:cover-started", retryFromGesture);
+            document.removeEventListener("iw:cover-started", retryFromCoverStart);
         }
 
-        function retryFromGesture() {
+        function requestPlaybackRetry(force) {
             if (!audio.paused) {
                 removeGestureRetry();
                 return;
             }
 
-            if (gestureAttemptInProgress) {
+            if (gestureAttemptInProgress && !force) {
                 return;
             }
 
@@ -56,6 +56,14 @@
             void startPlayback(true).finally(() => {
                 gestureAttemptInProgress = false;
             });
+        }
+
+        function retryFromGesture() {
+            requestPlaybackRetry(false);
+        }
+
+        function retryFromCoverStart() {
+            requestPlaybackRetry(true);
         }
 
         function fadeTo(targetVolume, duration, onComplete) {
@@ -171,7 +179,7 @@
             document.addEventListener("pointerdown", retryFromGesture, { capture: true, passive: true });
             document.addEventListener("touchstart", retryFromGesture, { capture: true, passive: true });
             document.addEventListener("keydown", retryFromGesture, true);
-            document.addEventListener("iw:cover-started", retryFromGesture);
+            document.addEventListener("iw:cover-started", retryFromCoverStart);
             void startPlayback();
         }
     }
