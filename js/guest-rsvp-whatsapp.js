@@ -1,10 +1,7 @@
 (function () {
 	"use strict";
 
-	var recipients = {
-		apurva: "917718898853",
-		jay: "918879967995"
-	};
+	var recipient = "917666781544";
 
 	function showError(form, message) {
 		var error = form.querySelector(".im-guest-rsvp__error");
@@ -68,14 +65,13 @@
 					var message = getRsvpMessage(form);
 					if (!message) return;
 
-					var recipient = recipients[button.dataset.rsvpWhatsapp];
 					if (!recipient) {
 						showError(form, "WhatsApp recipient is unavailable. Please try again.");
 						return;
 					}
 
 					var url = "https://wa.me/" + recipient + "?text=" + encodeURIComponent(message);
-					window.open(url, "_blank", "noopener,noreferrer");
+					window.location.assign(url);
 				});
 			});
 		});
